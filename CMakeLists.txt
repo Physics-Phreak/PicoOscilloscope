@@ -59,6 +59,7 @@ target_include_directories(Oscilloscope PRIVATE
 target_link_libraries(Oscilloscope 
         hardware_adc
         hardware_dma
+        hardware_pwm
         )
 
 pico_add_extra_outputs(Oscilloscope)

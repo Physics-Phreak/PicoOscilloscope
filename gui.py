@@ -1,3 +1,9 @@
+# =====================================
+# RP2040 Oscilloscope GUI
+# Vibe-coded using ChatGPT
+# =====================================
+
+
 import threading
 import serial
 import serial.tools.list_ports
@@ -16,6 +22,7 @@ import matplotlib.pyplot as plt
 BAUD_RATE = 2000000
 READ_CHUNK = 8192
 BUFFER_MAX_SAMPLES = 2_000_000
+SAMPLING_RATE = 100000  # 100kHz sampling rate, 10uS between samples
 
 # =====================================
 # Globals
@@ -127,7 +134,7 @@ slider.pack(fill="x", padx=10, pady=5)
 # =====================================
 fig, ax = plt.subplots(figsize=(8, 4))
 line, = ax.plot([], [], lw=1)
-ax.set_ylim(0, 1024)
+ax.set_ylim(0, 3.3)
 ax.set_xlim(0, 2000)
 ax.set_title("Live ADC Stream")
 ax.set_ylabel("ADC Value")
@@ -161,6 +168,7 @@ def update_plot():
             points = points_var.get()
             data = data[-points*5:]  # grab extra for smoother decimation
             data_ds = downsample(data, points)
+            data_ds = data_ds * (3.3 / 255.0)
 
             line.set_data(np.arange(len(data_ds)), data_ds)
             ax.set_xlim(0, len(data_ds))
