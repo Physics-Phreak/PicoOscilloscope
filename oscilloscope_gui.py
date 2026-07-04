@@ -122,8 +122,8 @@ slider_label.pack()
 
 slider = ttk.Scale(
     root,
-    from_=100,
-    to=20000,
+    from_=100, # 1mS
+    to=200_000, # 2sec
     orient="horizontal",
     variable=points_var
 )
@@ -166,12 +166,15 @@ def update_plot():
 
         if len(data) > 0:
             points = points_var.get()
-            data = data[-points*5:]  # grab extra for smoother decimation
+            data = data[-points:]  # grab extra for smoother decimation
             data_ds = downsample(data, points)
             data_ds = data_ds * (3.3 / 255.0)
 
-            line.set_data(np.arange(len(data_ds)), data_ds)
-            ax.set_xlim(0, len(data_ds))
+            t_ms = np.arange(len(data_ds)) * 1000 / 100_000 #100kHz
+            line.set_data(t_ms, data_ds)
+            ax.set_xlim(t_ms[0], t_ms[-1])
+            ax.set_xlabel("Time (ms)")
+
             canvas.draw_idle()
 
     root.after(30, update_plot)
